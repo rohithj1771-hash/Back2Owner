@@ -12,7 +12,7 @@ $javaHome21 = $null
 foreach ($candidate in $jdkCandidates) {
     $candidateJava = Join-Path $candidate 'bin\java.exe'
     if (Test-Path $candidateJava) {
-        $candidateVersion = (& $candidateJava -version 2>&1 | Out-String)
+        $candidateVersion = (& $candidateJava -version 2>&1 | Out-String -ErrorAction SilentlyContinue)
         if ($candidateVersion -match 'version "21\.') { $javaHome21 = $candidate; break }
     }
 }
@@ -20,7 +20,7 @@ foreach ($candidate in $jdkCandidates) {
 if (-not $javaHome21) {
     $javaOnPath = Get-Command java -ErrorAction SilentlyContinue
     if ($javaOnPath) {
-        $candidateVersion = (& $javaOnPath.Source -version 2>&1 | Out-String)
+        $candidateVersion = (& $javaOnPath.Source -version 2>&1 | Out-String -ErrorAction SilentlyContinue)
         if ($candidateVersion -match 'version "21\.') { $javaHome21 = Split-Path (Split-Path $javaOnPath.Source -Parent) -Parent }
     }
 }
