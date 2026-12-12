@@ -1,0 +1,33 @@
+# Maven build output
+target/
+
+# Local SQLite database and transient database files
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Java runtime output
+*.class
+hs_err_pid*
+replay_pid*
+
+# IDE settings
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local environment/configuration
+.env
+.env.*
+!.env.example
