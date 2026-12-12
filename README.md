@@ -4,54 +4,35 @@ Back2Owner is a small Java 21 desktop demo for a campus lost-and-found desk. The
 
 ## Run locally on Windows
 
-### 1. Install and check Java 21
+### One-command launch
 
-Install a Java 21 JDK (not only a JRE), then open **PowerShell** and check:
+Install a Java 21 JDK first. Then open the Back2Owner project folder in File Explorer and enter `powershell` in the address bar to open a terminal in that folder. Run this single command:
+
+```powershell
+.\start.ps1
+```
+
+You can also double-click `run.bat`; it starts the same launcher. `start.ps1` locates and selects an installed Java 21 JDK (even if another JDK is first on `PATH` or in `JAVA_HOME`), then runs Maven and opens the JavaFX desktop window. It does not launch a browser.
+
+On first launch, an internet connection is needed. The included `mvnw.cmd` downloads Apache Maven 3.9.9 into your user Maven cache. Maven then downloads JavaFX, SQLite JDBC, and the other project dependencies. This can take a few minutes. Later launches reuse those downloads. Keep the terminal window open while the app runs; close the Back2Owner window to stop it.
+
+### Java requirement
+
+Install a Java 21 **JDK**, then verify in PowerShell:
 
 ```powershell
 java -version
 ```
 
-The output should say version `21`. If PowerShell says `java` is not recognized, add the JDK's `bin` directory to your Windows `PATH`, reopen PowerShell, and try again.
-
-### 2. Open the project folder
-
-In File Explorer, open the folder containing `pom.xml`. Or in PowerShell, change to the folder where you saved/cloned Back2Owner, for example:
-
-```powershell
-cd "$HOME\OneDrive\Desktop\Desktop\Back2Owner"
-```
-
-Use your actual folder path if it is different. Confirm that `pom.xml` and `mvnw.cmd` are in the current folder:
-
-```powershell
-Get-ChildItem pom.xml, mvnw.cmd
-```
-
-### 3. Start the desktop app
-
-The easiest option is to double-click **`run.bat`**. Alternatively, from PowerShell in the project folder run:
-
-```powershell
-.\mvnw.cmd javafx:run
-```
-
-On first launch, the included `mvnw.cmd` downloads Apache Maven 3.9.9 into your user Maven cache. Maven then downloads JavaFX, SQLite JDBC, and the other project dependencies. This requires an internet connection and can take a few minutes. Later launches reuse these downloads. The application opens in its own JavaFX window; it does not launch a browser.
-
-Keep the command window open while using the app. Close the Back2Owner window to stop it. If Windows asks whether to allow network access, Maven needs internet access on first run to fetch dependencies.
+The output should report version `21`. If PowerShell says `java` is not recognized, add the JDK's `bin` directory to Windows `PATH`, reopen PowerShell, and run `java -version` again. The launcher checks the version and explains the requirement if it detects a different one.
 
 ### Troubleshooting
 
-- **`java` is not recognized:** install a Java 21 JDK, add its `bin` folder to `PATH`, and restart PowerShell.
-- **The app says JavaFX runtime components are missing:** start it with `run.bat` or `mvnw.cmd javafx:run`; do not launch the JAR by double-clicking it.
-- **Maven/dependency download fails:** check your internet connection or proxy settings, then rerun the launch command. Maven keeps completed downloads in `%USERPROFILE%\.m2` and can continue resolving missing dependencies on the next attempt.
-- **The app window does not appear:** run the command from PowerShell and read any error printed there. Confirm that you are using a desktop Windows session and a Java 21 JDK.
+- **Maven or dependency download fails:** check the internet connection or proxy settings, then rerun `.\start.ps1`. Completed downloads are kept in `%USERPROFILE%\.m2`.
+- **The app window does not appear:** run `.\start.ps1` in PowerShell and read the error printed there. Confirm that you are in a desktop Windows session.
+- **PowerShell blocks the launcher:** run it with `powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1` from the project folder.
 
-To build the project without opening the app, run:
-
-```powershell
-.\mvnw.cmd -DskipTests compile
-```
+To compile the project without opening the app, run `.\mvnw.cmd -DskipTests compile`.
 
 Build a packaged application JAR with:
 

@@ -31,3 +31,6 @@ Desktop.ini
 .env
 .env.*
 !.env.example
+
+# PowerShell command history
+*.ps1xml
