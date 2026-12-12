@@ -13,5 +13,5 @@ public final class Models {
     }
     public record Match(long id, long lostId, long foundId, int score, String reasons, String status) {}
     public record Claim(long id, long foundId, String itemName, String claimant, String email, String evidence,
-                        String status, String note, String date) {}
+                        String status, String note, String response, String date) {}
 }

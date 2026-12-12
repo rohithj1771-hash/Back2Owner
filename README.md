@@ -42,6 +42,16 @@ Build a packaged application JAR with:
 
 The shaded JAR contains the application and JDBC dependencies. JavaFX native runtime libraries are platform-specific, so launch the desktop window with the Maven JavaFX plugin command above. The application database is stored at `%USERPROFILE%\.back2owner\back2owner.db`. Removing this database resets local demo accounts and data; exit the app before removing it.
 
+### Build a Windows executable
+
+To create a self-contained Windows desktop app image with a bundled Java/JavaFX runtime, run this from PowerShell in the project folder:
+
+```powershell
+.\package-windows.ps1
+```
+
+When packaging completes, launch `target\windows-app\Back2Owner\Back2Owner.exe`. Keep the entire `Back2Owner` folder together when copying or zipping the app; the `.exe` uses files beside it. Packaging requires Windows, a Java 21 JDK with `jpackage`, and internet access the first time. `run.bat` remains the quick source-project launcher and does not create this packaged app image.
+
 ## Demo accounts
 
 The first launch seeds a few sample accounts and a plausible headphones lost/found pair. The matcher calculates reasons such as shared details, same category, nearby dates, and campus area. Matches are leads for staff, never automatic decisions.
@@ -56,10 +66,12 @@ The first launch seeds a few sample accounts and a plausible headphones lost/fou
 
 1. Open **Found items** while signed out. The sample headphones appear without their exact holding room.
 2. Sign in as Maya and open **My reports & claims**. Her lost headphones report is marked **Possible Match**.
-3. From the public listing, submit a claim with private identifying evidence, such as the blue sticker on the left ear cup.
-4. Sign out and sign in as Campus Desk. Open **Staff review**. The match reasons and private evidence are visible to staff for review.
-5. Approve the claim with the staff review button. A match score never approves a claim.
-6. Enter the in-person identity check and collection confirmation, then record the handover. The claim and found item become **Collected**, and linked lost reports become **Resolved**.
+3. From the public listing, submit a claim with private identifying evidence, such as the blue sticker on the left ear cup. Its **Pending Review** status means the claim is waiting for staff; it does not expire or clear itself.
+4. Sign out and sign in as Campus Desk (`desk@campus.edu` / `admin123`). Open **Staff review**. Staff can read the private evidence and choose **Approve**, **Reject**, or **Ask for info**. A match score never approves a claim.
+5. If staff asks for information, sign back in as the claimant and open **My reports & claims**. The staff note and a private reply box appear. Send the requested details; the claim returns to **Pending Review** for staff to decide.
+6. Once staff approves the claim, sign in as Campus Desk again. Verify the claimant in person, enter the collection confirmation, and record the handover. The claim and found item become **Collected**, and linked lost reports become **Resolved**.
+
+**Clearing Pending Review:** only campus staff can clear it by approving or rejecting the claim in **Staff review**. If the status remains pending, sign in with the staff account and process the claim. Claimants can see this explanation and the next required action on their status page.
 
 Staff can instead request more information or reject a claim with a short reason. Decisions and handovers ask for confirmation in the staff interface.
 

@@ -62,8 +62,21 @@ class AppWorkflowTest {
         assertEquals(Role.ADMIN, staff.role());
         Claim staffClaim = app.workflow.claims().stream().filter(c -> c.id() == privateClaim.id()).findFirst().orElseThrow();
         assertTrue(staffClaim.evidence().contains("deep scratch"));
+        assertThrows(IllegalArgumentException.class, () -> app.handover(privateClaim.id(), "Premature collection"));
+        assertThrows(IllegalArgumentException.class, () -> app.review(privateClaim.id(), "More Information Requested", ""));
         app.review(staffClaim.id(), "More Information Requested", "Please confirm the red earbud tip.");
         assertEquals("More Information Requested", app.workflow.claims().getFirst().status());
+        Session.signOut();
+        app.login("subhash@campus.edu", "securepass123");
+        app.respondToRequest(staffClaim.id(), "The right earbud has a small red silicone tip.");
+        assertEquals("Pending Review", app.workflow.claimsForUser(student.id()).getFirst().status());
+        assertEquals("Please confirm the red earbud tip.", app.workflow.claimsForUser(student.id()).getFirst().note());
+        assertTrue(app.workflow.claimsForUser(student.id()).getFirst().response().isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> app.respondToRequest(privateClaim.id(), "second reply"));
+        Session.signOut();
+        staff = app.login("desk@campus.edu", "admin123");
+        staffClaim = app.workflow.claims().stream().filter(c -> c.id() == privateClaim.id()).findFirst().orElseThrow();
+        assertEquals("The right earbud has a small red silicone tip.", staffClaim.response());
         app.review(staffClaim.id(), "Approved", "Evidence verified in person.");
         assertEquals("Approved", app.workflow.claims().getFirst().status());
         app.handover(staffClaim.id(), "Student ID checked; item collected at desk.");
@@ -89,5 +102,20 @@ class AppWorkflowTest {
         Session.signOut();
         assertThrows(IllegalArgumentException.class, () -> app.register("Duplicate User", "EXISTING@campus.edu", "securepass123"));
         assertEquals("existing@campus.edu", app.login(" EXISTING@campus.edu ", "securepass123").email());
+    }
+
+    @Test void staffCanRejectAClaimWithAReason() {
+        User student = app.register("Claimant Student", "claimant@campus.edu", "securepass123");
+        long foundId = app.report(true, "Other", "Green notebook", "Green notebook with a torn back cover.", LocalDate.now().toString(), "Student Center", "Campus Desk Room A104");
+        app.claim(foundId, "The last page has my handwritten timetable and initials.");
+        long claimId = app.workflow.claimsForUser(student.id()).getFirst().id();
+
+        Session.signOut();
+        app.login("desk@campus.edu", "admin123");
+        assertThrows(IllegalArgumentException.class, () -> app.review(claimId, "Rejected", "no"));
+        app.review(claimId, "Rejected", "The details did not match the item.");
+        Claim result = app.workflow.claims().stream().filter(c -> c.id() == claimId).findFirst().orElseThrow();
+        assertEquals("Rejected", result.status());
+        assertEquals("The details did not match the item.", result.note());
     }
 }
