@@ -1,6 +1,6 @@
 let D={user:null,publicItems:[],reports:[],claims:[],matches:[],isAdmin:false},page='home',claimItem=null,registerMode=false;
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function renderApp(d){D=d;render()};window.renderApp=renderApp;
+function renderApp(d){D=d;if(D.user&&page==='login'){registerMode=false;page='home'}render()};window.renderApp=renderApp;
 function go(p){if(p==='login'&&page!=='login')registerMode=false;page=p;const toast=$('#toast');if(toast)toast.className='toast';render()};window.go=go;
 function call(method,...args){try{appBridge[method](...args)}catch(e){notify('Please use the desktop application window.','error')}}
 function notify(msg,type='success'){const el=$('#toast');el.textContent=msg;el.className='toast show '+type;clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.className='toast',3300);if(type==='success'&&msg.startsWith('Claim submitted'))go('reports')}window.notify=notify;
